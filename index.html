@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario de Ciencias Sociales – Serie 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    background: #f0ebf8;
+    min-height: 100vh;
+    padding: 20px 0 60px;
+    color: #202124;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+
+  .header-card {
+    background: #fff;
+    border-radius: 8px;
+    border-top: 10px solid #673ab7;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    padding: 24px 24px 20px;
+    margin-bottom: 12px;
+  }
+  .header-card h1 { font-size: 28px; font-weight: 400; color: #202124; margin-bottom: 8px; }
+  .header-card .subtitle { font-size: 14px; color: #5f6368; margin-bottom: 4px; }
+  .header-card .required-note {
+    font-size: 14px; color: #5f6368; margin-top: 12px;
+    padding-top: 12px; border-top: 1px solid #e0e0e0;
+  }
+  .required-note span { color: #d93025; }
+
+  .question-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    padding: 24px;
+    margin-bottom: 12px;
+    transition: border-left 0.15s;
+  }
+  .question-card:focus-within { border-left: 6px solid #673ab7; padding-left: 18px; }
+  .question-number { font-size: 12px; color: #5f6368; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .question-text { font-size: 15px; color: #202124; line-height: 1.6; margin-bottom: 16px; font-weight: 400; }
+  .question-context {
+    font-size: 13px; color: #5f6368; line-height: 1.6; margin-bottom: 14px;
+    padding: 10px 14px; background: #f8f9fa;
+    border-left: 3px solid #e0e0e0; border-radius: 0 4px 4px 0;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 4px; }
+  .option-label {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px; border-radius: 4px; cursor: pointer;
+    transition: background 0.1s; font-size: 14px; color: #202124; line-height: 1.5;
+  }
+  .option-label:hover { background: #f0ebf8; }
+  .option-label input[type="radio"] { margin-top: 2px; accent-color: #673ab7; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+  .option-label.selected { background: #f0ebf8; }
+  .option-letter { font-weight: 500; color: #5f6368; flex-shrink: 0; min-width: 18px; }
+
+  .submit-area {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 24px; gap: 16px; flex-wrap: wrap;
+  }
+  .btn-submit {
+    background: #673ab7; color: #fff; border: none; border-radius: 4px;
+    padding: 12px 32px; font-size: 15px; font-family: inherit; cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s; font-weight: 500;
+  }
+  .btn-submit:hover { background: #5e35b1; box-shadow: 0 2px 6px rgba(103,58,183,0.3); }
+  .btn-clear {
+    background: none; border: none; color: #673ab7; font-size: 14px;
+    cursor: pointer; font-family: inherit; padding: 8px 0; text-decoration: underline;
+  }
+  .btn-clear:hover { color: #5e35b1; }
+
+  .progress-bar-wrap { background: #e8eaf6; border-radius: 4px; height: 6px; margin: 16px 0 4px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #673ab7; border-radius: 4px; transition: width 0.3s; width: 0%; }
+  .progress-label { font-size: 12px; color: #5f6368; margin-bottom: 12px; }
+
+  .results-card {
+    background: #fff; border-radius: 8px; border-top: 10px solid #1e8e3e;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12); padding: 32px 24px;
+    margin-bottom: 12px; display: none; text-align: center;
+  }
+  .results-card h2 { font-size: 24px; font-weight: 400; color: #202124; margin-bottom: 8px; }
+  .score-circle {
+    width: 120px; height: 120px; border-radius: 50%; background: #e8f5e9;
+    border: 6px solid #1e8e3e; display: flex; align-items: center; justify-content: center;
+    margin: 24px auto; flex-direction: column;
+  }
+  .score-number { font-size: 32px; font-weight: 500; color: #1e8e3e; }
+  .score-total { font-size: 14px; color: #5f6368; }
+  .score-pct { font-size: 18px; color: #1e8e3e; font-weight: 500; margin-top: 4px; }
+  .btn-retry {
+    background: none; border: 1px solid #673ab7; color: #673ab7;
+    border-radius: 4px; padding: 10px 28px; font-size: 14px;
+    font-family: inherit; cursor: pointer; margin-top: 16px; transition: background 0.15s;
+  }
+  .btn-retry:hover { background: #f0ebf8; }
+
+  .option-label.correct-answer { background: #e8f5e9; }
+  .option-label.wrong-answer { background: #fce8e6; }
+
+  @media (max-width: 480px) {
+    .header-card h1 { font-size: 22px; }
+    .question-card { padding: 18px 16px; }
+    .question-card:focus-within { padding-left: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header-card">
+    <h1>Cuestionario de Ciencias Sociales</h1>
+    <div class="subtitle">Serie 2 &nbsp;·&nbsp; 42 preguntas &nbsp;·&nbsp; Selecciona una respuesta por pregunta</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">0 de 42 respondidas</div>
+    <div class="required-note"><span>*</span> Todas las preguntas son obligatorias</div>
+  </div>
+
+  <form id="quizForm">
+
+    <!-- Q1 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 1</div>
+      <div class="question-context">Un sociólogo hizo el siguiente planteamiento sobre la estratificación social: "Es terrible que en esta sociedad la gente, con base en su posición y ubicación en el sistema de estratos, invente estereotipos e imaginarios sobre los demás de acuerdo con su nivel social, creando miedos frente al otro, fomentando la desconfianza mutua y rechazando descaradamente a quienes el mismo sistema los ha puesto en la condición social en que se encuentran".</div>
+      <div class="question-text">Según este planteamiento, la estratificación: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q1" value="A"><span class="option-letter">A.</span> genera procesos de discriminación social.</label>
+        <label class="option-label"><input type="radio" name="q1" value="B"><span class="option-letter">B.</span> incrementa las condiciones de pobreza.</label>
+        <label class="option-label"><input type="radio" name="q1" value="C"><span class="option-letter">C.</span> favorece los intereses de una clase social.</label>
+        <label class="option-label"><input type="radio" name="q1" value="D"><span class="option-letter">D.</span> reduce en gran parte los espacios públicos.</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 2</div>
+      <div class="question-context">La quiebra y corrida bancaria en los Estados Unidos, seguida de caída en el precio de las materias primas, lo dejó dicho la historia en 1893 y 1907, pero la mayor reducción del ingreso per cápita la ocasionó la Gran Depresión de los treinta, consecuencia de la explosión de burbuja bursátil en la bolsa de New York en 1929, quiebra de bancos por errores de política, como el aumento del interés y la reducción del crédito bancario que desplomaron la demanda privada.</div>
+      <div class="question-text">¿Con cuál dimensión se corresponde la situación descrita en el texto anterior? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q2" value="A"><span class="option-letter">A.</span> Histórica.</label>
+        <label class="option-label"><input type="radio" name="q2" value="B"><span class="option-letter">B.</span> Geográfica.</label>
+        <label class="option-label"><input type="radio" name="q2" value="C"><span class="option-letter">C.</span> Económica.</label>
+        <label class="option-label"><input type="radio" name="q2" value="D"><span class="option-letter">D.</span> Política.</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 3</div>
+      <div class="question-context">Afirmación inicial: El periódico digital francés 24 afirma que "Haití es el país más pobre de América Latina y el Caribe, enfrenta en la actualidad graves problemas económicos, políticos y sociales a raíz del creciente aumento de violencia entre pandillas, sobre todo de Puerto Príncipe". Planteamiento 1: El gobierno dominicano sigue con profunda preocupación la evolución de los acontecimientos en Haití. El vecino país atraviesa por una situación de inestabilidad política. Planteamiento 2: La construcción del muro es un nuevo episodio en la conflictiva relación histórica que mantienen los dos países que comparten la isla de La Española y una porosa frontera de más de 390 kilómetros, uno de los corredores terrestres más importantes de América Latina y el Caribe.</div>
+      <div class="question-text">En base a los textos, se puede decir que: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="A"><span class="option-letter">A.</span> solamente el planteamiento 1 es afín con la afirmación inicial.</label>
+        <label class="option-label"><input type="radio" name="q3" value="B"><span class="option-letter">B.</span> solamente el planteamiento 2 es afín con la afirmación inicial.</label>
+        <label class="option-label"><input type="radio" name="q3" value="C"><span class="option-letter">C.</span> los dos planteamientos son afines con la afirmación.</label>
+        <label class="option-label"><input type="radio" name="q3" value="D"><span class="option-letter">D.</span> ninguno de los dos planteamientos es afín a la afirmación inicial.</label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 4</div>
+      <div class="question-context">Una comunidad de campesinos afectada por una intensa sequía se ha organizado para manifestarle su inconformidad al Gobierno local. Los campesinos se han movilizado durante un mes completo exigiendo ayudas económicas, a través de marchas pacíficas, huelgas de hambre y concentraciones en las plazas públicas.</div>
+      <div class="question-text">El concepto que mejor define esta situación es: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q4" value="A"><span class="option-letter">A.</span> Organización política.</label>
+        <label class="option-label"><input type="radio" name="q4" value="B"><span class="option-letter">B.</span> Movimiento partidista.</label>
+        <label class="option-label"><input type="radio" name="q4" value="C"><span class="option-letter">C.</span> Derechos humanos.</label>
+        <label class="option-label"><input type="radio" name="q4" value="D"><span class="option-letter">D.</span> Protesta social.</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 5</div>
+      <div class="question-context">En medio de una crisis alimentaria derivada de un huracán que destruyó los cultivos agrícolas en una región del país, el ministro de Agricultura realiza un debate público con empresarios, líderes políticos, representantes sindicales y distribuidores, en el cual explica la necesidad de importar productos agrícolas.</div>
+      <div class="question-text">¿Qué posible impacto se pretende con la medida planteada por el Ministro? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q5" value="A"><span class="option-letter">A.</span> Que la población pueda adquirir productos en el mercado local.</label>
+        <label class="option-label"><input type="radio" name="q5" value="B"><span class="option-letter">B.</span> Que las importaciones disminuyan frente a las exportaciones.</label>
+        <label class="option-label"><input type="radio" name="q5" value="C"><span class="option-letter">C.</span> Que los empresarios ofrezcan productos nacionales.</label>
+        <label class="option-label"><input type="radio" name="q5" value="D"><span class="option-letter">D.</span> Que se invierta más en la producción local.</label>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 6</div>
+      <div class="question-context">En una región se generó un conflicto entre unos empresarios y los habitantes. Los empresarios quieren construir una planta de gas en un área verde con fauna y flora lo que llevaría a destruirla y los habitantes exigen que se conserve esa área, debido a su importancia ambiental. Frente a esta situación, el Gobierno local hace la siguiente propuesta: autorizar la construcción de la planta de gas en el área verde pero, como compensación, los empresarios también deberán construir un parque recreativo para uso de la comunidad en un área cercana.</div>
+      <div class="question-text">La solución propuesta por el Gobierno: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="A"><span class="option-letter">A.</span> responde al interés de los empresarios, porque asegura que estos tendrán todo el apoyo por parte de la comunidad.</label>
+        <label class="option-label"><input type="radio" name="q6" value="B"><span class="option-letter">B.</span> responde al interés de la comunidad, porque asegura que esta contará con un lugar de recreo en un área cercana.</label>
+        <label class="option-label"><input type="radio" name="q6" value="C"><span class="option-letter">C.</span> no responde al interés de la comunidad, porque no incluye la protección del área verde.</label>
+        <label class="option-label"><input type="radio" name="q6" value="D"><span class="option-letter">D.</span> no responde al interés de los empresarios, porque la construcción del parque exige una inversión económica.</label>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 7</div>
+      <div class="question-context">Los miembros de la Asociación Médica se lanzaron a la huelga porque consideran que la cantidad de dinero que reciben por concepto de cada consulta médica por parte de las ARS es insignificante para el trabajo que realizan, ya que el Gobierno acordó, a través de las ARS, que estas deben pagar un valor mínimo a los doctores por cada consulta. Al respecto, los pacientes levantaron su voz en protesta porque necesitan ser atendidos por los médicos, ya que su salud se encuentra en riesgo y, pese a que siempre pagan sus pólizas de seguro, las ARS no los defienden.</div>
+      <div class="question-text">A partir de la situación anterior, ¿entre cuáles de las partes NO existe un conflicto? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q7" value="A"><span class="option-letter">A.</span> Entre la Asociación Médica y los pacientes.</label>
+        <label class="option-label"><input type="radio" name="q7" value="B"><span class="option-letter">B.</span> Entre el Gobierno y la Asociación Médica.</label>
+        <label class="option-label"><input type="radio" name="q7" value="C"><span class="option-letter">C.</span> Entre los pacientes y las ARS.</label>
+        <label class="option-label"><input type="radio" name="q7" value="D"><span class="option-letter">D.</span> Entre las ARS y el Gobierno.</label>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 8</div>
+      <div class="question-context">La explotación minera tiene partidarios y detractores. Algunos grupos ambientalistas señalan que no se puede destruir la naturaleza para generar empleo y riqueza. El gobierno afirma que se debe analizar muy bien cada uno de los proyectos mineros y las posibles afectaciones ambientales. Los campesinos dicen que prefieren trabajar en el sector agropecuario que dedicarse a la minería. Algunos empresarios mineros sostienen que no se puede detener el progreso y que la minería se puede hacer sin afectar el ambiente.</div>
+      <div class="question-text">De acuerdo con la anterior situación, ¿entre quiénes se puede generar un conflicto? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q8" value="A"><span class="option-letter">A.</span> Entre los grupos ambientalistas y los campesinos.</label>
+        <label class="option-label"><input type="radio" name="q8" value="B"><span class="option-letter">B.</span> Entre el Gobierno y las empresas mineras.</label>
+        <label class="option-label"><input type="radio" name="q8" value="C"><span class="option-letter">C.</span> Entre el Gobierno y los campesinos.</label>
+        <label class="option-label"><input type="radio" name="q8" value="D"><span class="option-letter">D.</span> Entre las empresas mineras y los grupos ambientalistas.</label>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 9</div>
+      <div class="question-context">Los vehículos de motor de medios de transporte terrestre (carros, camiones y guaguas) producen gases tóxicos como resultado de la combustión. La cantidad de gases emitidos depende, en gran medida, del mantenimiento que se le haga al motor. Un ciudadano toma una guagua y, al notar que esta emite grandes cantidades de humo, se acerca al conductor y le reclama por esta situación. El conductor no acepta el reclamo, pues cree que el ciudadano no tiene derecho a hacerlo, y le dice: "Mejor ocúpese de sus asuntos".</div>
+      <div class="question-text">Se puede afirmar que en esta situación: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q9" value="A"><span class="option-letter">A.</span> el pasajero está vulnerando el derecho a la honra del conductor, pues lo está acusando de manera injusta.</label>
+        <label class="option-label"><input type="radio" name="q9" value="B"><span class="option-letter">B.</span> el conductor está vulnerando el derecho que tienen los ciudadanos de vivir en un entorno ambiental sano.</label>
+        <label class="option-label"><input type="radio" name="q9" value="C"><span class="option-letter">C.</span> el pasajero tiene derecho a reclamar, pues los ciudadanos pueden hacer reclamos en cualquier circunstancia.</label>
+        <label class="option-label"><input type="radio" name="q9" value="D"><span class="option-letter">D.</span> el conductor tiene derecho a contaminar, pues antes que nada le está prestando un servicio a los ciudadanos.</label>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 10</div>
+      <div class="question-context">Los siglos XIX y XX se caracterizaron por una serie de eventos históricos, a nivel global, entre los cuales se encuentran: (1) Caída del Muro de Berlín, (2) Llegada de Hitler al poder, (3) Segunda Guerra Mundial.</div>
+      <div class="question-text">A partir de los eventos anteriores, ¿cuál es el orden cronológico en que ocurrieron desde el más antiguo al más reciente? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q10" value="A"><span class="option-letter">A.</span> 2, 3, 1.</label>
+        <label class="option-label"><input type="radio" name="q10" value="B"><span class="option-letter">B.</span> 1, 3, 2.</label>
+        <label class="option-label"><input type="radio" name="q10" value="C"><span class="option-letter">C.</span> 3, 2, 1.</label>
+        <label class="option-label"><input type="radio" name="q10" value="D"><span class="option-letter">D.</span> 2, 1, 3.</label>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 11</div>
+      <div class="question-context">El alcalde legítimamente elegido de la ocupada ciudad de Melitópol, que sigue desempeñando sus funciones en territorio controlado por Kiev, ha informado este lunes de que una explosión hizo saltar por los aires la pasada medianoche la locomotora de un tren utilizado para transportar combustible. (El País, junio 2023)</div>
+      <div class="question-text">De acuerdo a la descripción anterior, ¿a qué contexto político corresponde? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q11" value="A"><span class="option-letter">A.</span> A la guerra entre Estados Unidos y Irak.</label>
+        <label class="option-label"><input type="radio" name="q11" value="B"><span class="option-letter">B.</span> A la guerra entre Estados Unidos y Vietnam.</label>
+        <label class="option-label"><input type="radio" name="q11" value="C"><span class="option-letter">C.</span> A la guerra entre Irán e Irak.</label>
+        <label class="option-label"><input type="radio" name="q11" value="D"><span class="option-letter">D.</span> A la guerra entre Rusia y Ucrania.</label>
+      </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 12</div>
+      <div class="question-context">"La Segunda Guerra Mundial es un laboratorio de las ambigüedades del antifascismo comunista. Desde septiembre de 1939 a junio de 1941, Stalin fue el principal aliado de Hitler; desde junio de 1941 a mayo de 1945, su enemigo más encarnizado".</div>
+      <div class="question-text">La opción que apoya la anterior afirmación es: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q12" value="A"><span class="option-letter">A.</span> La relación entre Alemania y la Unión de Repúblicas Socialistas Soviéticas.</label>
+        <label class="option-label"><input type="radio" name="q12" value="B"><span class="option-letter">B.</span> La relación entre Inglaterra, Francia y la Unión de Repúblicas Socialistas Soviéticas.</label>
+        <label class="option-label"><input type="radio" name="q12" value="C"><span class="option-letter">C.</span> La relación entre los Estados Unidos de América y la Unión de Repúblicas Socialistas Soviéticas.</label>
+        <label class="option-label"><input type="radio" name="q12" value="D"><span class="option-letter">D.</span> La relación entre Alemania, Italia y Japón.</label>
+      </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 13</div>
+      <div class="question-context">El socialismo histórico es un sistema social en el que se establece un gobierno de la clase trabajadora sobre el resto de la sociedad, expropiando los medios de producción a las clases altas con poder, pasándolos a ser propiedad social rígidamente planificada por el Estado.</div>
+      <div class="question-text">En el siglo XX, el socialismo histórico permite explicar el modelo político y económico de: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q13" value="A"><span class="option-letter">A.</span> Alemania Occidental.</label>
+        <label class="option-label"><input type="radio" name="q13" value="B"><span class="option-letter">B.</span> La Unión Soviética.</label>
+        <label class="option-label"><input type="radio" name="q13" value="C"><span class="option-letter">C.</span> Los Estados Unidos.</label>
+        <label class="option-label"><input type="radio" name="q13" value="D"><span class="option-letter">D.</span> Japón.</label>
+      </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 14</div>
+      <div class="question-context">Los miembros de una comunidad campesina cercana a una cuenca lacustre que ha sido afectada por el desbordamiento significativo del caudal del lago, y cuyas tierras han sido inundadas por las saladas aguas, se han movilizado para exigirle al Gobierno que atienda a sus necesidades en cuanto a ayuda económica y reubicación en otros espacios, a través de huelgas pacíficas, marchas y concentraciones frente a instituciones gubernamentales.</div>
+      <div class="question-text">Esta situación se puede definir como: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q14" value="A"><span class="option-letter">A.</span> Mitin político.</label>
+        <label class="option-label"><input type="radio" name="q14" value="B"><span class="option-letter">B.</span> Protesta social.</label>
+        <label class="option-label"><input type="radio" name="q14" value="C"><span class="option-letter">C.</span> Movimiento obrero.</label>
+        <label class="option-label"><input type="radio" name="q14" value="D"><span class="option-letter">D.</span> Asociación profesional.</label>
+      </div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 15</div>
+      <div class="question-context">Un municipio rural tiene graves problemas de acceso al agua potable en la actualidad. Hace diez años, el gobierno local destinó los recursos necesarios para construir un acueducto que garantizaría el servicio de agua a toda la población. Este debía inaugurarse dos años después de iniciada su construcción. Al día de hoy, la obra no ha terminado y se encuentra detenida porque los materiales usados en la construcción del acueducto son de baja calidad, y la empresa constructora desvió parte del dinero del acueducto para pagar sobornos a los políticos que les adjudicaron el contrato.</div>
+      <div class="question-text">¿Qué factor ha incidido en la configuración de esta problemática de acceso al agua potable? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q15" value="A"><span class="option-letter">A.</span> La escasez de agua en el lugar.</label>
+        <label class="option-label"><input type="radio" name="q15" value="B"><span class="option-letter">B.</span> La falta de dinero del municipio.</label>
+        <label class="option-label"><input type="radio" name="q15" value="C"><span class="option-letter">C.</span> La corrupción en las obras públicas.</label>
+        <label class="option-label"><input type="radio" name="q15" value="D"><span class="option-letter">D.</span> La falta de interés del Gobierno local.</label>
+      </div>
+    </div>
+
+    <!-- Q16 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 16</div>
+      <div class="question-context">Ante los alarmantes niveles de contaminación de un río cercano a una ciudad principal, el alcalde decidió aplicar un plan de descontaminación progresiva del río. Para esto, les solicitó a los habitantes que viven cerca al río que apoyaran a los funcionarios en la ejecución de actividades de recuperación y capacitación, como, por ejemplo, jornadas comunitarias de reciclaje.</div>
+      <div class="question-text">La solicitud del alcalde está amparada en la Constitución, porque: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q16" value="A"><span class="option-letter">A.</span> el Estado puede obligar a los ciudadanos a que obedezcan cualquier tipo de instrucción, cuando lo estime conveniente.</label>
+        <label class="option-label"><input type="radio" name="q16" value="B"><span class="option-letter">B.</span> la alcaldía debe registrar un porcentaje mínimo de participación ciudadana en las actividades de recuperación del medio ambiente.</label>
+        <label class="option-label"><input type="radio" name="q16" value="C"><span class="option-letter">C.</span> los funcionarios públicos tienen el derecho de comunicar proyectos ambientales entre los ciudadanos como estrategia política.</label>
+        <label class="option-label"><input type="radio" name="q16" value="D"><span class="option-letter">D.</span> los ciudadanos tienen el deber de proteger los recursos naturales del país, garantizando la conservación de un ambiente limpio y sano.</label>
+      </div>
+    </div>
+
+    <!-- Q17 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 17</div>
+      <div class="question-context">En una ciudad costera, unos trabajadores se encargaban de mantener las playas limpias, recogiendo los desechos e incinerándolos. Este proceso de eliminación de basuras no está prohibido por el Gobierno, pero es altamente contaminante. Por lo cual, el alcalde de dicha ciudad decidió contratar a una empresa privada que prometió integrar a los trabajadores para implementar métodos como los rellenos sanitarios o vertederos controlados, que consisten en enterrar los desechos en la tierra, y como el compostaje, que reduce los desechos orgánicos al convertirlos en abono.</div>
+      <div class="question-text">Un efecto NO deseado de la decisión del alcalde sería: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q17" value="A"><span class="option-letter">A.</span> que los métodos implementados por la empresa no reduzcan a la mitad los niveles de contaminación causados por la incineración.</label>
+        <label class="option-label"><input type="radio" name="q17" value="B"><span class="option-letter">B.</span> que en la ciudad se generen más desechos orgánicos, debido a que el compostaje es un método efectivo para generar abono.</label>
+        <label class="option-label"><input type="radio" name="q17" value="C"><span class="option-letter">C.</span> que se contamine la tierra en varios sectores de la región, debido a los residuos tóxicos que llegarían a los rellenos sanitarios o vertederos controlados.</label>
+        <label class="option-label"><input type="radio" name="q17" value="D"><span class="option-letter">D.</span> que los trabajadores no se integren a la empresa porque no están de acuerdo con los rellenos sanitarios o vertederos controlados.</label>
+      </div>
+    </div>
+
+    <!-- Q18 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 18</div>
+      <div class="question-context">Existen diferentes tipos o ramas del budismo y una de ellas es la mahayana, que se fundamenta en las enseñanzas de una guía más que de una doctrina. Su objetivo principal es desentrañar la verdad mediante el razonamiento y la crítica, cuestionando las teorías del pasado.</div>
+      <div class="question-text">¿Cuál afirmación es más afín con el fragmento anterior? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q18" value="A"><span class="option-letter">A.</span> La promoción de la doctrina del budismo como única fuente de conocimiento.</label>
+        <label class="option-label"><input type="radio" name="q18" value="B"><span class="option-letter">B.</span> El budismo se centra en criticar las religiones del pasado.</label>
+        <label class="option-label"><input type="radio" name="q18" value="C"><span class="option-letter">C.</span> El budismo busca la verdad mediante la reflexión y el cuestionamiento.</label>
+        <label class="option-label"><input type="radio" name="q18" value="D"><span class="option-letter">D.</span> En el budismo se busca la verdad pensando en el presente sin considerar el pasado.</label>
+      </div>
+    </div>
+
+    <!-- Q19 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 19</div>
+      <div class="question-context">Un hombre es acusado de violar a una mujer. El abogado del acusado argumenta en su defensa: que en el país cada media hora una mujer es víctima de violencia sexual y, aproximadamente, por cada hombre víctima de violencia sexual hay cinco víctimas mujeres. Agrega que la mujer que fue violada vestía una minifalda y andaba sola de noche por la calle, a pesar de conocer los peligros que esto conlleva.</div>
+      <div class="question-text">¿En cuál afirmación del abogado existe un prejuicio? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q19" value="A"><span class="option-letter">A.</span> La violencia sexual contra las mujeres es frecuente.</label>
+        <label class="option-label"><input type="radio" name="q19" value="B"><span class="option-letter">B.</span> Las mujeres pueden andar solas en la calle de noche.</label>
+        <label class="option-label"><input type="radio" name="q19" value="C"><span class="option-letter">C.</span> También hay hombres que han sido víctimas de violencia sexual.</label>
+        <label class="option-label"><input type="radio" name="q19" value="D"><span class="option-letter">D.</span> Las mujeres se exponen a ser violadas por su forma de vestir.</label>
+      </div>
+    </div>
+
+    <!-- Q20 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 20</div>
+      <div class="question-context">En una propiedad privada se ha encontrado un mineral muy costoso y de alta demanda en el área de la tecnología; al respecto, los propietarios del predio solicitaron la asesoría de unos inversionistas y la aprobación de los permisos emitidos por el Ministerio de Medio Ambiente y Recursos Naturales para poder llevar a cabo la explotación de dicho recurso. Ahora bien, los comunitarios han expresado estar en contra de que ese recurso minero sea explotado, ya que la actividad minera puede contaminar las aguas de los ríos cercanos a la zona; no obstante, la asociación de desarrollo de la comunidad ha expresado estar de acuerdo con la explotación minera.</div>
+      <div class="question-text">De acuerdo con la situación planteada, ¿entre quiénes puede darse un choque de intereses y por qué? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q20" value="A"><span class="option-letter">A.</span> Entre los propietarios y la asociación de desarrollo de la comunidad porque los dos grupos están de acuerdo con la explotación minera.</label>
+        <label class="option-label"><input type="radio" name="q20" value="B"><span class="option-letter">B.</span> Entre los comunitarios y los inversionistas porque ambos grupos tienen intereses distintos.</label>
+        <label class="option-label"><input type="radio" name="q20" value="C"><span class="option-letter">C.</span> Entre los propietarios y los representantes del Estado porque los dos grupos persiguen el mismo objetivo.</label>
+        <label class="option-label"><input type="radio" name="q20" value="D"><span class="option-letter">D.</span> Entre los representantes del Estado y los inversionistas porque los dos grupos persiguen el mismo objetivo.</label>
+      </div>
+    </div>
+
+    <!-- Q21 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 21</div>
+      <div class="question-context">Bajos de Haina es un municipio costero situado en la provincia de San Cristóbal que, desde los años 70, se convirtió en la zona industrial más importante de República Dominicana, debido a su potencial portuario gracias a su cercanía a Santo Domingo. La proliferación de fábricas e industrias de todo tipo hizo de este municipio, un lugar para conseguir empleo. Sin embargo, la falta de control ambiental sobre los residuos generados por las empresas, convirtió a una de sus playas más importantes, Playa Gringo, en una de las zonas con mayor contaminación en el mundo.</div>
+      <div class="question-text">De acuerdo con lo anterior, ¿cuál de las siguientes dimensiones se relaciona con la problemática de contaminación ambiental? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q21" value="A"><span class="option-letter">A.</span> La dimensión cultural, porque se desarrolló la industria del arte y el cine.</label>
+        <label class="option-label"><input type="radio" name="q21" value="B"><span class="option-letter">B.</span> La dimensión política, porque se promovió la importancia política de la ciudad.</label>
+        <label class="option-label"><input type="radio" name="q21" value="C"><span class="option-letter">C.</span> La dimensión social, porque se generó un crecimiento poblacional en el municipio.</label>
+        <label class="option-label"><input type="radio" name="q21" value="D"><span class="option-letter">D.</span> La dimensión económica, porque se privilegió el crecimiento de la industria fabril.</label>
+      </div>
+    </div>
+
+    <!-- Q22 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 22</div>
+      <div class="question-context">"Soñé que un día niños y niñas negros unirían sus manos con niños y niñas blancos como hermanos y hermanas. Hoy he tenido ese sueño." — Fragmento de la obra La Dignidad del Hombre, escrita por Martin Luther King.</div>
+      <div class="question-text">En el párrafo, el autor expresa el deseo de ponerle fin a la discriminación: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q22" value="A"><span class="option-letter">A.</span> social.</label>
+        <label class="option-label"><input type="radio" name="q22" value="B"><span class="option-letter">B.</span> racial.</label>
+        <label class="option-label"><input type="radio" name="q22" value="C"><span class="option-letter">C.</span> política.</label>
+        <label class="option-label"><input type="radio" name="q22" value="D"><span class="option-letter">D.</span> religiosa.</label>
+      </div>
+    </div>
+
+    <!-- Q23 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 23</div>
+      <div class="question-context">Lee con atención los siguientes sucesos: (1) La constitución de la Asamblea Nacional. (2) La abolición de la Monarquía y la proclamación de la República. (3) La declaración de la nueva Constitución. (4) El rey es guillotinado en la plaza de la Revolución.</div>
+      <div class="question-text">Los sucesos planteados anteriormente están asociados con los hechos ocurridos en: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q23" value="A"><span class="option-letter">A.</span> la caída del Imperio romano de Occidente.</label>
+        <label class="option-label"><input type="radio" name="q23" value="B"><span class="option-letter">B.</span> la Revolución francesa.</label>
+        <label class="option-label"><input type="radio" name="q23" value="C"><span class="option-letter">C.</span> la caída del Imperio otomano.</label>
+        <label class="option-label"><input type="radio" name="q23" value="D"><span class="option-letter">D.</span> la Revolución rusa.</label>
+      </div>
+    </div>
+
+    <!-- Q24 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 24</div>
+      <div class="question-context">Los agricultores de una comunidad del municipio de Cotuí demandan la construcción de un puente que los comunique con la ciudad; al respecto, señalan que no tienen acceso a la ciudad para transportar los productos agrícolas que se cultivan, por lo que exigen a las autoridades la construcción del puente lo más pronto posible. Esta información le ha llegado al presidente a través de un reporte presentado por el Gobernador de la provincia, en el cual se explica que los productos agrícolas se han dañado por falta de vías para transportarlos.</div>
+      <div class="question-text">De acuerdo con la publicación anterior, ¿es confiable la fuente por la que el presidente recibió la información? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q24" value="A"><span class="option-letter">A.</span> Sí, porque el reporte especifica la situación y el lugar del hecho.</label>
+        <label class="option-label"><input type="radio" name="q24" value="B"><span class="option-letter">B.</span> No, porque el gobernador es de otro partido diferente al del presidente.</label>
+        <label class="option-label"><input type="radio" name="q24" value="C"><span class="option-letter">C.</span> No, porque en esa comunidad no hay ríos que ameriten la construcción de un puente.</label>
+        <label class="option-label"><input type="radio" name="q24" value="D"><span class="option-letter">D.</span> Sí, porque el Gobernador vive en el lugar y es el representante del poder Ejecutivo en la provincia.</label>
+      </div>
+    </div>
+
+    <!-- Q25 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 25</div>
+      <div class="question-context">Para la politóloga Barbara Schröter, el clientelismo puede entenderse como una relación en la cual una persona que aspira a un cargo político utiliza su influencia y sus recursos para dar bienes, servicios, empleo o ciertas ventajas a otras personas, y así, recibir a cambio sus votos y apoyo político.</div>
+      <div class="question-text">Teniendo en cuenta esta definición, ¿por qué el clientelismo puede ser síntoma de debilidad en el funcionamiento de una democracia? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q25" value="A"><span class="option-letter">A.</span> Porque reduce significativamente la participación y el interés de los ciudadanos en las elecciones.</label>
+        <label class="option-label"><input type="radio" name="q25" value="B"><span class="option-letter">B.</span> Porque muestra que los ciudadanos tienen que negociar sus votos para acceder a los beneficios del Estado.</label>
+        <label class="option-label"><input type="radio" name="q25" value="C"><span class="option-letter">C.</span> Porque evidencia que las personas menos poderosas no pueden acceder al empleo y a otras ventajas.</label>
+        <label class="option-label"><input type="radio" name="q25" value="D"><span class="option-letter">D.</span> Porque muestra que los resultados electorales dependen de la calidad de las propuestas de los candidatos.</label>
+      </div>
+    </div>
+
+    <!-- Q26 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 26</div>
+      <div class="question-context">Suponga que se realiza un debate político internacional para proponer soluciones a la problemática de la contaminación por plástico. En medio de este debate, el gobernante de uno de los países invitados propone que en todas las escuelas del mundo se den clases sobre manejo de residuos y cuidado de la naturaleza.</div>
+      <div class="question-text">¿Qué es lo que probablemente quiere lograr este gobernante con su propuesta? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q26" value="A"><span class="option-letter">A.</span> Que las empresas productoras de plásticos ya no sean responsables del manejo adecuado de residuos.</label>
+        <label class="option-label"><input type="radio" name="q26" value="B"><span class="option-letter">B.</span> Que los ciudadanos asuman un papel activo en el cuidado del medio ambiente.</label>
+        <label class="option-label"><input type="radio" name="q26" value="C"><span class="option-letter">C.</span> Que las escuelas dediquen menos tiempo a las clases en las que no se enseña a cuidar el ambiente.</label>
+        <label class="option-label"><input type="radio" name="q26" value="D"><span class="option-letter">D.</span> Que su país sea el principal encargado de dar solución a la contaminación por plásticos.</label>
+      </div>
+    </div>
+
+    <!-- Q27 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 27</div>
+      <div class="question-context">En un país caribeño, hay varias montañas donde nacen múltiples cuencas fluviales. Ahora bien, el bosque cercano a uno de estos ríos está siendo deforestado por lugareños, quienes han iniciado trabajos agrícolas y ganaderos, lo cual ha generado un alto grado de contaminación en ciertas partes del río; peor aún, la extracción de materiales para la construcción, y la generación de abundantes desperdicios industriales y residuales, así como de agentes químicos, en combinación con desechos minerales y textiles, está causando que abundantes especies que habitan allí estén muriendo, por lo que ha ido mermando el caudal del río.</div>
+      <div class="question-text">¿Cuál es el factor que más incide en esta situación planteada? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q27" value="A"><span class="option-letter">A.</span> El factor cultural.</label>
+        <label class="option-label"><input type="radio" name="q27" value="B"><span class="option-letter">B.</span> El factor político.</label>
+        <label class="option-label"><input type="radio" name="q27" value="C"><span class="option-letter">C.</span> El factor económico.</label>
+        <label class="option-label"><input type="radio" name="q27" value="D"><span class="option-letter">D.</span> El factor ambiental.</label>
+      </div>
+    </div>
+
+    <!-- Q28 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 28</div>
+      <div class="question-context">La comunidad cercana a una zona donde recientemente se inició un proyecto de minería, denunció ante el gobierno la contaminación de las fuentes de agua que abastecen la región. Esto, por el uso de materiales altamente contaminantes como el mercurio. Ante la denuncia, el Gobierno nacional decidió sancionar a la empresa encargada del proyecto y suspender la actividad minera en la zona hasta que cumpla con dos requisitos: (1) que cambie de lugar la explotación a una zona alejada de cualquier fuente de agua, y (2) que su maquinaria e instalaciones cumplan con altos estándares de calidad para prevenir la contaminación.</div>
+      <div class="question-text">Según lo anterior, ¿se puede afirmar que dicha sanción busca proteger el derecho de los ciudadanos a un ambiente sano? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q28" value="A"><span class="option-letter">A.</span> No, porque la explotación minera implica contaminación y daños irreversibles para el medio ambiente, así el Gobierno intente regularla.</label>
+        <label class="option-label"><input type="radio" name="q28" value="B"><span class="option-letter">B.</span> Sí, porque la explotación minera ha evolucionado y actualmente las empresas garantizan el desarrollo económico sin daño ambiental.</label>
+        <label class="option-label"><input type="radio" name="q28" value="C"><span class="option-letter">C.</span> No, porque el Gobierno puso en riesgo a la comunidad y los recursos hídricos de la región al no prohibir la explotación minera en todo el país.</label>
+        <label class="option-label"><input type="radio" name="q28" value="D"><span class="option-letter">D.</span> Sí, porque en este caso el Gobierno protegió los recursos naturales al suspender la extracción hasta que se garantice que no habrá contaminación.</label>
+      </div>
+    </div>
+
+    <!-- Q29 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 29</div>
+      <div class="question-context">La intervención militar estadounidense de 1916 en República Dominicana no fue la única ocupación norteamericana que se presentó en América Central y el Caribe durante la primera mitad del siglo XX. Países como México, Cuba, Puerto Rico, Haití, Nicaragua y Panamá afrontaron algún tipo de conflicto, ocupación o intervención por parte de los Estados Unidos.</div>
+      <div class="question-text">¿Cuál de los siguientes factores explica la anterior problemática? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q29" value="A"><span class="option-letter">A.</span> La ubicación geográfica estratégica, porque Estados Unidos necesitaba controlar políticamente a sus países vecinos, ya que se hallaba fortaleciendo su poder imperialista.</label>
+        <label class="option-label"><input type="radio" name="q29" value="B"><span class="option-letter">B.</span> La importancia que adquirían las rutas comerciales entre los océanos Atlántico y Pacífico, algo que para Estados Unidos solo podía ofrecerle el control de Centroamérica.</label>
+        <label class="option-label"><input type="radio" name="q29" value="C"><span class="option-letter">C.</span> La abundante presencia de fuentes hídricas, porque Estados Unidos requería este tipo de recursos para superar las grandes sequías que vivió durante el siglo XX.</label>
+        <label class="option-label"><input type="radio" name="q29" value="D"><span class="option-letter">D.</span> La existencia de minas de oro en países de la región ya que, con las dos guerras mundiales y la crisis de 1929, Estados Unidos necesitaba aumentar sus finanzas.</label>
+      </div>
+    </div>
+
+    <!-- Q30 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 30</div>
+      <div class="question-context">Considere los siguientes eventos de la historia nacional de República Dominicana: (1) Primera Ocupación Militar estadounidense, (2) Gobierno de Bosch, (3) Revolución de Abril, (4) Dictadura de Trujillo.</div>
+      <div class="question-text">El orden cronológico de estos eventos es: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q30" value="A"><span class="option-letter">A.</span> 1, 4, 2, 3.</label>
+        <label class="option-label"><input type="radio" name="q30" value="B"><span class="option-letter">B.</span> 3, 2, 4, 1.</label>
+        <label class="option-label"><input type="radio" name="q30" value="C"><span class="option-letter">C.</span> 4, 1, 3, 2.</label>
+        <label class="option-label"><input type="radio" name="q30" value="D"><span class="option-letter">D.</span> 2, 3, 1, 4.</label>
+      </div>
+    </div>
+
+    <!-- Q31 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 31</div>
+      <div class="question-context">"El movimiento revolucionario en Dominicana ha tomado un curso trágico. Líderes comunistas, muchos de ellos entrenados en Cuba, observando una oportunidad para aumentar el desorden y ganar influencia, se han unido a la revolución. Han ido tomando un mayor control, y lo que comenzó como una revolución democrática, en poco tiempo cambió de dirección y se entregó en las manos de una banda de conspiradores comunistas. Varios de los líderes originales de la rebelión, los seguidores del actual presidente, se refugiaron en Embajadas extranjeras porque fueron reemplazados por fuerzas malévolas... La revolución estaba ahora en otras manos, y manos peligrosas".</div>
+      <div class="question-text">¿A qué evento en la historia de República Dominicana se refiere el fragmento anterior? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q31" value="A"><span class="option-letter">A.</span> A la Primera Ocupación Militar estadounidense.</label>
+        <label class="option-label"><input type="radio" name="q31" value="B"><span class="option-letter">B.</span> A la guerra de independencia.</label>
+        <label class="option-label"><input type="radio" name="q31" value="C"><span class="option-letter">C.</span> A la dictadura de Heureaux.</label>
+        <label class="option-label"><input type="radio" name="q31" value="D"><span class="option-letter">D.</span> A la Revolución de Abril.</label>
+      </div>
+    </div>
+
+    <!-- Q32 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 32</div>
+      <div class="question-context">En una escuela del Distrito Nacional un grupo de estudiantes se niega a entrar al aula, debido a que el pánico se apodera de ellos, ya que dicen haber sentido un temblor de tierra y ver cómo se movían los objetos en su aula, por lo que no quieren poner sus vidas en riesgo. Al respecto, la profesora expresó no haber sentido el temblor y, además, el Centro Nacional de Sismología, que es la institución que verifica la ocurrencia de dichos fenómenos, no ha reportado ningún evento significativo en la zona durante los últimos días, por lo cual no hay confirmación de dicho evento.</div>
+      <div class="question-text">De acuerdo con la descripción anterior, ¿tiene razón la profesora en desconfiar de la información brindada por los estudiantes? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q32" value="A"><span class="option-letter">A.</span> No, porque los estudiantes pudieron haber sentido el temblor y la profesora no.</label>
+        <label class="option-label"><input type="radio" name="q32" value="B"><span class="option-letter">B.</span> Sí, porque el Centro Nacional de Sismología es la entidad competente para confirmar la veracidad de ese evento.</label>
+        <label class="option-label"><input type="radio" name="q32" value="C"><span class="option-letter">C.</span> No, porque tanto los estudiantes como la profesora pudieron sentir el temblor.</label>
+        <label class="option-label"><input type="radio" name="q32" value="D"><span class="option-letter">D.</span> Sí, porque la profesora es quien verifica si hubo temblor o no.</label>
+      </div>
+    </div>
+
+    <!-- Q33 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 33</div>
+      <div class="question-context">En el 2018, la Organización de las Naciones Unidas (ONU), con base en un estudio sobre las condiciones de vida en 101 países, presentó un informe sobre pobreza multidimensional. De acuerdo con este informe, 1,300 millones de personas son pobres no solo porque tienen muy pocos ingresos monetarios, sino porque además, carecen de acceso a agua potable, electricidad, alimentos suficientes o servicios de salud. Con respecto a las razones por las que tantas personas están en condición de pobreza, hay quienes afirman que los pobres son pobres porque quieren o porque no han hecho lo necesario para dejar de serlo.</div>
+      <div class="question-text">Lo más probable es que alguien que afirme lo anterior crea que: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q33" value="A"><span class="option-letter">A.</span> las condiciones de vida de las personas dependen principalmente del talento y esfuerzo individual.</label>
+        <label class="option-label"><input type="radio" name="q33" value="B"><span class="option-letter">B.</span> los recursos en la sociedad están mal distribuidos y por eso no todos tienen las mismas oportunidades.</label>
+        <label class="option-label"><input type="radio" name="q33" value="C"><span class="option-letter">C.</span> las desventajas de algunos grupos poblacionales no se pueden superar solo con la voluntad de salir adelante.</label>
+        <label class="option-label"><input type="radio" name="q33" value="D"><span class="option-letter">D.</span> los bienes materiales sirven para satisfacer necesidades básicas, pero se requiere trabajar en otros aspectos para lograr el bienestar de las personas.</label>
+      </div>
+    </div>
+
+    <!-- Q34 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 34</div>
+      <div class="question-context">"Los antecedentes de la Revolución francesa se pueden rastrear en el surgimiento de una burguesía cada vez más adinerada, que deseaba el poder político que hasta entonces concentraba la monarquía. Con este fin, la burguesía hizo alianzas temporales con capas sociales más pobres, que anhelaban mejores condiciones de vida, pese a que sus acciones le valieron fuertes críticas por parte de los sectores religiosos en el país".</div>
+      <div class="question-text">Según este fragmento, ¿entre quiénes podría darse un conflicto de intereses? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q34" value="A"><span class="option-letter">A.</span> Entre la burguesía y la monarquía.</label>
+        <label class="option-label"><input type="radio" name="q34" value="B"><span class="option-letter">B.</span> Entre las diferentes monarquías europeas.</label>
+        <label class="option-label"><input type="radio" name="q34" value="C"><span class="option-letter">C.</span> Entre los sectores religiosos y la monarquía.</label>
+        <label class="option-label"><input type="radio" name="q34" value="D"><span class="option-letter">D.</span> Entre las capas sociales más pobres y la burguesía.</label>
+      </div>
+    </div>
+
+    <!-- Q35 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 35</div>
+      <div class="question-context">Una ciudad latinoamericana tiene serios problemas de movilidad. Por una parte, los dueños de vehículos motorizados insisten en que la infraestructura vial es insuficiente para la gran cantidad de vehículos que se desplaza por las calles. Por otra parte, un creciente grupo de ciudadanos que ha optado por movilizarse en bicicleta, consideran que no cuentan con vías adecuadas para desplazarse e insisten en que la ciudad no puede permitir el aumento indiscriminado de vehículos motorizados. Ante esta situación, el alcalde decide permitir que las bicicletas compartan con los vehículos motorizados los carriles que hasta entonces eran de uso exclusivo de los segundos.</div>
+      <div class="question-text">De acuerdo con esto, ¿a quién favorece la decisión del alcalde? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q35" value="A"><span class="option-letter">A.</span> A los ciclistas, pues la medida contribuye a reducir los accidentes viales.</label>
+        <label class="option-label"><input type="radio" name="q35" value="B"><span class="option-letter">B.</span> A los dueños de vehículos motorizados, pues la medida contribuye a regular el uso de este tipo de transporte.</label>
+        <label class="option-label"><input type="radio" name="q35" value="C"><span class="option-letter">C.</span> A los ciclistas, pues la medida contribuye a garantizar la disponibilidad de rutas para desplazarse.</label>
+        <label class="option-label"><input type="radio" name="q35" value="D"><span class="option-letter">D.</span> A los dueños de vehículos motorizados, pues la medida contribuye a reducir la contaminación.</label>
+      </div>
+    </div>
+
+    <!-- Q36 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 36</div>
+      <div class="question-context">En un pequeño pueblo las corridas de toros se consideran una tradición. A estas corridas asiste, sobre todo, la gente adinerada del lugar. Aunque actualmente el pueblo presenta problemas presupuestales, el alcalde ha anunciado que se construirá una nueva plaza de toros para incentivar la continuación de la "fiesta brava". Sin embargo, hay otras obras que aún no se han terminado como la construcción de un hospital y de una nueva escuela, y los defensores de animales consideran que hay tortura animal en las corridas de toros.</div>
+      <div class="question-text">Si el alcalde hace la plaza a pesar de los detractores, ¿a qué sector estaría beneficiando? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q36" value="A"><span class="option-letter">A.</span> Al sector más pobre, en la medida en la que estos requieren de entretenimiento.</label>
+        <label class="option-label"><input type="radio" name="q36" value="B"><span class="option-letter">B.</span> Al sector con más dinero del pueblo, pues valoran y disfrutan las actividades tradicionales.</label>
+        <label class="option-label"><input type="radio" name="q36" value="C"><span class="option-letter">C.</span> A todo el pueblo, porque la tradición hace parte de la identidad de todos los habitantes.</label>
+        <label class="option-label"><input type="radio" name="q36" value="D"><span class="option-letter">D.</span> A todo el pueblo, porque la tradición está por encima de la opinión de los defensores de animales.</label>
+      </div>
+    </div>
+
+    <!-- Q37 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 37</div>
+      <div class="question-context">Orográficamente, Kenia se va elevando de sur a norte y en el centro se forma una planicie de 2000 metros que limita con el Valle del Rift, zona que utilizan los corredores para entrenarse habitualmente. Como consecuencia de ello, el organismo pone en marcha sus propios mecanismos de defensa mediante el aumento de la producción de eritrocitos en la sangre hasta llegar a una situación conocida como poliglobulia (una gran cantidad de glóbulos rojos, que en algunos casos produce viscosidad de la sangre).</div>
+      <div class="question-text">De acuerdo con el texto, ¿se puede afirmar que la posición geográfica de Kenia ha incidido en el desempeño de sus atletas? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q37" value="A"><span class="option-letter">A.</span> Sí, porque todos los atletas de Kenia ganan medallas en los juegos olímpicos.</label>
+        <label class="option-label"><input type="radio" name="q37" value="B"><span class="option-letter">B.</span> Sí, porque el terreno ha favorecido en los entrenamientos de los corredores.</label>
+        <label class="option-label"><input type="radio" name="q37" value="C"><span class="option-letter">C.</span> No, porque lo que ha hecho en los atletas es enfermarlos, lo cual ha limitado su desempeño.</label>
+        <label class="option-label"><input type="radio" name="q37" value="D"><span class="option-letter">D.</span> No, porque el terreno de montaña no afecta el rendimiento.</label>
+      </div>
+    </div>
+
+    <!-- Q38 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 38</div>
+      <div class="question-context">El crecimiento económico mundial se desacelerará nuevamente este año 2024 en medio de un entorno de condiciones financieras restrictivas. Entre los riesgos a las proyecciones base figuran una escalada del reciente conflicto en Oriente Medio, figurando entre las principales tensiones, la inflación, fragmentación del comercio y el cambio climático. Como alternativa se debe recurrir a la cooperación mundial para proporcionar alivio y reducir la inseguridad alimentaria, en medio de un conflicto ha provocado la disminución de la cooperación mundial.</div>
+      <div class="question-text">De acuerdo a la problemática planteada, ¿cuáles conceptos están presentes? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q38" value="A"><span class="option-letter">A.</span> Inmigración e intervención.</label>
+        <label class="option-label"><input type="radio" name="q38" value="B"><span class="option-letter">B.</span> Derechos Humanos y cultura.</label>
+        <label class="option-label"><input type="radio" name="q38" value="C"><span class="option-letter">C.</span> Migración y relaciones internacionales.</label>
+        <label class="option-label"><input type="radio" name="q38" value="D"><span class="option-letter">D.</span> Economía y política.</label>
+      </div>
+    </div>
+
+    <!-- Q39 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 39</div>
+      <div class="question-context">Es una ciencia que estudia estadísticamente las poblaciones humanas; su dimensión, estructura, evolución y características generales, así como los procesos concretos que determinan su formación, conservación y desaparición.</div>
+      <div class="question-text">¿Cuál de las siguientes situaciones representa el concepto presentado en el fragmento anterior? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q39" value="A"><span class="option-letter">A.</span> Área contaminada por las intensas actividades productivas agrícola e industrial.</label>
+        <label class="option-label"><input type="radio" name="q39" value="B"><span class="option-letter">B.</span> Movilidad de extranjeros disfrutando de la diversidad cultural y geográfica por corto tiempo.</label>
+        <label class="option-label"><input type="radio" name="q39" value="C"><span class="option-letter">C.</span> Construcción de edificaciones y centros de diversión con baja densidad poblacional.</label>
+        <label class="option-label"><input type="radio" name="q39" value="D"><span class="option-letter">D.</span> Cantidad de nacidos menos el número de fallecidos en un periodo de tiempo.</label>
+      </div>
+    </div>
+
+    <!-- Q40 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 40</div>
+      <div class="question-context">En una compañía de seguridad el dueño decide capacitar a los empleados para usar un nuevo sistema tecnológico de control de acceso, por lo cual deben de asistir a un programa de capacitación después de su jornada laboral.</div>
+      <div class="question-text">Un efecto NO deseado de la decisión del empleador sería: <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q40" value="A"><span class="option-letter">A.</span> que los empleados se nieguen a hacer la capacitación por ser fuera del horario de trabajo.</label>
+        <label class="option-label"><input type="radio" name="q40" value="B"><span class="option-letter">B.</span> que los empleados adquieran mejores conocimientos en el área que desempeñan.</label>
+        <label class="option-label"><input type="radio" name="q40" value="C"><span class="option-letter">C.</span> que los empleados adquieran habilidades necesarias para utilizar el nuevo sistema.</label>
+        <label class="option-label"><input type="radio" name="q40" value="D"><span class="option-letter">D.</span> que asistan todos los empleados a la capacitación.</label>
+      </div>
+    </div>
+
+    <!-- Q41 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 41</div>
+      <div class="question-context">Los residentes de una comunidad han notado un cambio en la calidad del agua, que ahora tiene un color y olor extraño. Además, algunos habitantes han experimentado problemas como irritación en la piel, problemas respiratorios y gastrointestinales, que sospechan están relacionados con la contaminación del agua. Los moradores de la comunidad exigen del gobierno que solucione el problema del agua.</div>
+      <div class="question-text">De acuerdo con lo expresado, ¿qué derecho se le está vulnerando a los moradores de la comunidad? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q41" value="A"><span class="option-letter">A.</span> Derecho a la alimentación.</label>
+        <label class="option-label"><input type="radio" name="q41" value="B"><span class="option-letter">B.</span> Derecho a la salud.</label>
+        <label class="option-label"><input type="radio" name="q41" value="C"><span class="option-letter">C.</span> Derecho a la dignidad humana.</label>
+        <label class="option-label"><input type="radio" name="q41" value="D"><span class="option-letter">D.</span> Derecho a la igualdad.</label>
+      </div>
+    </div>
+
+    <!-- Q42 -->
+    <div class="question-card">
+      <div class="question-number">Pregunta 42</div>
+      <div class="question-context">Situado aproximadamente a 80 millas náuticas frente a una de las costas de la República Dominicana, el Banco de la Plata es una plataforma submarina de origen coralino con una profundidad promedio de 20 metros y que forma parte de un sistema de bancos que se extiende desde las Bahamas hasta el Banco de la Navidad. Este Santuario, conocido también como Santuario de Mamíferos Marinos, fue creado mediante el Decreto No. 319 del 14 de octubre de 1986. A las áreas protegidas se les ampliaron sus límites, aumentando la superficie de 600 millas cuadradas a 19,438 millas cuadradas.</div>
+      <div class="question-text">Según la información, ¿este Santuario se ubica en la costa norte de la República Dominicana? <span style="color:#d93025">*</span></div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q42" value="A"><span class="option-letter">A.</span> Sí, porque en los meses de noviembre hasta abril de cada año la calidez de sus aguas facilita el desove de sus crías.</label>
+        <label class="option-label"><input type="radio" name="q42" value="B"><span class="option-letter">B.</span> No, porque al ser las aguas más calientes los mamíferos se alejan de las costas dominicanas.</label>
+        <label class="option-label"><input type="radio" name="q42" value="C"><span class="option-letter">C.</span> Sí, porque es la costa más profunda y de menor extensión de dominicana.</label>
+        <label class="option-label"><input type="radio" name="q42" value="D"><span class="option-letter">D.</span> No, porque las bajas temperaturas de sus aguas no benefician el proceso de desove de los mamíferos marinos.</label>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="button" class="btn-clear" onclick="clearForm()">Borrar respuestas</button>
+      <button type="button" class="btn-submit" onclick="submitQuiz()">Enviar respuestas</button>
+    </div>
+
+  </form>
+
+  <div class="results-card" id="resultsCard">
+    <h2>Respuestas enviadas</h2>
+    <div class="score-circle">
+      <span class="score-number" id="scoreNum">0</span>
+      <span class="score-total" id="scoreTotal">de 42</span>
+    </div>
+    <div class="score-pct" id="scorePct"></div>
+    <p style="font-size:14px;color:#5f6368;margin-top:8px;" id="scoreMsg"></p>
+    <button class="btn-retry" onclick="retryQuiz()">Volver a intentar</button>
+  </div>
+
+</div>
+
+<script>
+const answers = {
+  q1:'A', q2:'C', q3:'C', q4:'D', q5:'A', q6:'C', q7:'D', q8:'D', q9:'B', q10:'A',
+  q11:'D', q12:'A', q13:'B', q14:'B', q15:'C', q16:'D', q17:'C', q18:'C', q19:'D', q20:'B',
+  q21:'D', q22:'B', q23:'B', q24:'D', q25:'B', q26:'B', q27:'C', q28:'D', q29:'A', q30:'A',
+  q31:'D', q32:'B', q33:'A', q34:'A', q35:'C', q36:'B', q37:'B', q38:'D', q39:'D', q40:'A',
+  q41:'B', q42:'A'
+};
+
+const total = 42;
+
+function updateProgress() {
+  let answered = 0;
+  for (let i = 1; i <= total; i++) {
+    if (document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+  }
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} de ${total} respondidas`;
+}
+
+document.getElementById('quizForm').addEventListener('change', updateProgress);
+
+document.querySelectorAll('.option-label').forEach(label => {
+  label.addEventListener('click', function() {
+    const name = this.querySelector('input').name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.closest('.option-label').classList.remove('selected');
+    });
+    this.classList.add('selected');
+  });
+});
+
+function clearForm() {
+  if (!confirm('¿Seguro que deseas borrar todas las respuestas?')) return;
+  document.getElementById('quizForm').reset();
+  document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected', 'correct-answer', 'wrong-answer'));
+  updateProgress();
+}
+
+function submitQuiz() {
+  let unanswered = [];
+  for (let i = 1; i <= total; i++) {
+    if (!document.querySelector(`input[name="q${i}"]:checked`)) unanswered.push(i);
+  }
+  if (unanswered.length > 0) {
+    alert(`Faltan ${unanswered.length} pregunta(s) por responder: ${unanswered.slice(0,5).map(n=>'Pregunta '+n).join(', ')}${unanswered.length>5?'...':''}`);
+    document.querySelectorAll('.question-card')[unanswered[0]-1].scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  let score = 0;
+  for (let i = 1; i <= total; i++) {
+    const key = `q${i}`;
+    const sel = document.querySelector(`input[name="${key}"]:checked`);
+    const userVal = sel ? sel.value : null;
+    const correct = answers[key];
+
+    document.querySelectorAll(`input[name="${key}"]`).forEach(r => {
+      const lbl = r.closest('.option-label');
+      lbl.classList.remove('correct-answer','wrong-answer');
+      if (r.value === correct) lbl.classList.add('correct-answer');
+      else if (r.value === userVal && userVal !== correct) lbl.classList.add('wrong-answer');
+    });
+
+    if (userVal === correct) score++;
+  }
+
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreTotal').textContent = `de ${total}`;
+  document.getElementById('scorePct').textContent = `${pct}%`;
+
+  let msg = '';
+  if (pct >= 90) msg = '¡Excelente! Dominas muy bien los temas.';
+  else if (pct >= 75) msg = '¡Muy bien! Tienes un buen manejo de los contenidos.';
+  else if (pct >= 60) msg = 'Buen esfuerzo. Repasa los temas donde fallaste.';
+  else msg = 'Sigue practicando. Revisa las respuestas marcadas en verde.';
+  document.getElementById('scoreMsg').textContent = msg;
+
+  const resultsCard = document.getElementById('resultsCard');
+  resultsCard.style.display = 'block';
+  resultsCard.scrollIntoView({behavior:'smooth'});
+
+  document.getElementById('quizForm').querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+  document.querySelector('.btn-submit').disabled = true;
+  document.querySelector('.btn-clear').disabled = true;
+}
+
+function retryQuiz() {
+  document.getElementById('quizForm').reset();
+  document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected','correct-answer','wrong-answer'));
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = false);
+  document.querySelector('.btn-submit').disabled = false;
+  document.querySelector('.btn-clear').disabled = false;
+  document.getElementById('resultsCard').style.display = 'none';
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+updateProgress();
+</script>
+</body>
+</html>
